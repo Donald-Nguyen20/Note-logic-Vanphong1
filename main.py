@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 import pandas as pd
-from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtCore import Qt, QPointF, QRectF, QTimer
 from PySide6.QtGui import (
     QStandardItem, QStandardItemModel, QPen, QBrush,
     QPainterPath, QPainter, QFont, QColor
@@ -119,7 +119,14 @@ class LogicGraph:
             if dst_name and grid_sym:
                 self.dst_name_grids.setdefault(dst_name, set()).add(grid_sym)
             if dst_name:
-                meta = "\t".join([p_area, loop, sheet]).strip()
+                parts = []
+                if p_area:
+                    parts.append(p_area)
+                if loop:
+                    parts.append(f"Loop: {loop}")
+                if sheet:
+                    parts.append(f"Sheet: {sheet}")
+                meta = "\t".join(parts).strip()
                 if meta.strip("\t"):
                     self.to_name_meta.setdefault(dst_name, set()).add(meta)
 
@@ -250,8 +257,8 @@ class MainWindow(QMainWindow):
 
         self.sp_depth = QSpinBox()
         self.sp_depth.setStyleSheet(StyleSheets.toolbar_spinbox())
-        self.sp_depth.setRange(1, 30)
-        self.sp_depth.setValue(4)
+        self.sp_depth.setRange(1, 90)
+        self.sp_depth.setValue(10)
 
         self.sp_expand_step = QSpinBox()
         self.sp_expand_step.setStyleSheet(StyleSheets.toolbar_spinbox())
@@ -456,7 +463,7 @@ class MainWindow(QMainWindow):
                 break
             layers.append(sorted(nxt))
             frontier = nxt
-
+        
         if len(layers) == 1:
             QMessageBox.information(self, "No upstream", f"Không có upstream cho: {sink_name}")
             return
@@ -551,7 +558,7 @@ class MainWindow(QMainWindow):
         for e in sub_edges:
             if e.dst_name in node_item and e.src_name in node_item and e.src_name:
                 incoming.setdefault(e.dst_name, set()).add(e.src_name)
-
+        
         # 4) edges
         edge_pen = QPen(QColor("#C7CEDB"), 2)
         edge_pen_thick = QPen(QColor("#C7CEDB"), 3)
@@ -655,7 +662,10 @@ class MainWindow(QMainWindow):
 
         rect = self.scene.itemsBoundingRect().adjusted(-200, -200, 200, 200)
         self.scene.setSceneRect(rect)
-        self.diagram.fitInView(rect, Qt.KeepAspectRatio)
+        # Ensure no previous transform/zoom affects the initial fit, and run
+        # fitInView after the widget has been laid out so sizing is correct.
+        self.diagram.resetTransform()
+        QTimer.singleShot(0, lambda: self.diagram.fitInView(rect, Qt.KeepAspectRatio))
 
     def _set_table(self, model: QStandardItemModel, df: pd.DataFrame):
         model.clear()

@@ -1,0 +1,49 @@
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+
+# ===== Virtualenv / env =====
+.venv/
+venv/
+env/
+.env
+
+# ===== PyInstaller build artifacts =====
+build/
+dist/
+*.spec
+*.manifest
+
+# ===== Logs =====
+*.log
+
+# ===== Generated data / indexes (build lai duoc tu PDF) =====
+*.db
+*.index.db
+*.graph.db
+*.crossref.db
+
+# ===== Generated JSON output (tu extract.py / prototype) =====
+output.json
+*sample_output.json
+
+# ===== PDF tai lieu goc (du lieu, thuong nang / bao mat - khong commit) =====
+*.pdf
+
+# ===== Excel temp / lock =====
+~$*.xlsx
+~$*.xls
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+
+# ===== OS =====
+Thumbs.db
+Desktop.ini
+.DS_Store
